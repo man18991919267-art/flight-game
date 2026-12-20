@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>Skyline Runner</title>
+<style>body{margin:0;background:#87b5d9;overflow:hidden;font-family:system-ui}canvas{display:block}#h{position:fixed;inset:16px auto auto 16px;color:#fff;text-shadow:0 1px 4px #000;font-weight:700}</style>
+<div id=h>ALT 1200 FT · SPD 140 KT · HDG 090°<br>←→ bank · ↑↓ pitch · Space boost · Fly through rings</div>
+<canvas id=c></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();onresize=rs;
+let px=0,py=0,vx=0,vy=0,sp=140,alt=1200,t=0,score=0,keys={};
+onkeydown=e=>keys[e.key]=1;onkeyup=e=>keys[e.key]=0;
+let rings=Array.from({length:8},(_,i)=>({x:(i%3-1)*260,y:((i*97)%240)-120,z:i*220+300,hit:0}));
+function draw(){t++;if(keys.ArrowLeft)vx-=.6;if(keys.ArrowRight)vx+=.6;if(keys.ArrowUp)vy-=.5;if(keys.ArrowDown)vy+=.5;vx*=.92;vy*=.92;px+=vx;py+=vy;sp+=((keys[' ']?210:140)-sp)*.03;alt=Math.max(200,alt-vy*2);
+let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6fb1e5');g.addColorStop(.55,'#cfe8f7');g.addColorStop(.56,'#5d8a4a');g.addColorStop(1,'#2f5d33');x.fillStyle=g;x.fillRect(0,0,W,H);
+// sun, mountains, fields, river, runway
+x.fillStyle='#fff3b0';x.beginPath();x.arc(W*.82,H*.16,42,0,7);x.fill();
+x.fillStyle='#7a93a8';for(let i=0;i<6;i++){x.beginPath();let bx=i*W/5-((t*sp/90)%(W/5));x.moveTo(bx,H*.56);x.lineTo(bx+W/10,H*.34);x.lineTo(bx+W/5,H*.56);x.fill()}
+x.strokeStyle='#3d7ea6';x.lineWidth=26;x.beginPath();x.moveTo(W*.2,H);x.quadraticCurveTo(W*.45,H*.72,W*.38,H*.56);x.stroke();
+x.fillStyle='#333';x.beginPath();x.moveTo(W*.47,H);x.lineTo(W*.53,H);x.lineTo(W*.505,H*.56);x.lineTo(W*.495,H*.56);x.fill();
+x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([18,18]);x.beginPath();x.moveTo(W/2,H);x.lineTo(W/2,H*.56);x.stroke();x.setLineDash([]);
+// rings
+for(let r of rings){r.z-=sp/28;if(r.z<40){if(Math.abs(px-r.x)<90&&Math.abs(py-r.y)<80&&!r.hit){score++;r.hit=1}r.z+=1760;r.x=(Math.random()*520-260);r.y=Math.random()*240-120;r.hit=0}
+let s=300/r.z,rx=W/2+(r.x-px)*s,ry=H*.45+(r.y-py)*s;x.strokeStyle=r.hit?'#7CFC00':'#ffcf3f';x.lineWidth=Math.max(2,10*s);x.beginPath();x.arc(rx,ry,70*s,0,7);x.stroke()}
+// aircraft chase view
+x.save();x.translate(W/2+px*.15,H*.68+py*.15);x.rotate(vx*.035);
+x.fillStyle='#dfe6ee';x.beginPath();x.ellipse(0,0,26,86,0,0,7);x.fill();
+x.fillStyle='#1b4f72';x.beginPath();x.ellipse(0,-34,15,30,0,0,7);x.fill();
+x.fillStyle='#c0392b';x.beginPath();x.moveTo(-24,6);x.lineTo(-150,52);x.lineTo(-142,70);x.lineTo(-20,34);x.fill();x.beginPath();x.moveTo(24,6);x.lineTo(150,52);x.lineTo(142,70);x.lineTo(20,34);x.fill();
+x.fillStyle='#922b21';x.beginPath();x.moveTo(-8,66);x.lineTo(-62,102);x.lineTo(-54,112);x.lineTo(0,86);x.fill();x.beginPath();x.moveTo(8,66);x.lineTo(62,102);x.lineTo(54,112);x.lineTo(0,86);x.fill();
+x.fillStyle='#f39c12';x.beginPath();x.ellipse(0,92,10,22+Math.random()*10,0,0,7);x.fill();x.restore();
+document.getElementById('h').innerHTML=`ALT ${alt|0} FT · SPD ${sp|0} KT · HDG ${90+vx*4|0}° · RINGS ${score}<br>←→ bank · ↑↓ pitch · Space boost · Fly through rings`;
+requestAnimationFrame(draw)}draw();
+</script>
